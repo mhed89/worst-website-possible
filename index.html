@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Iframe Apocalypse</title>
+</head>
+<body style="margin:0;overflow:hidden;background:black;">
+
+<script>
+// Layout thrashing + random DOM mutations
+setInterval(() => {
+  document.body.style.background =
+    '#' + Math.floor(Math.random()*16777215).toString(16);
+
+  document.body.style.transform =
+    `translate(${Math.random()*20}px, ${Math.random()*20}px)`;
+
+  // randomly resize all iframes
+  document.querySelectorAll('iframe').forEach(f => {
+    f.style.width = (500 + Math.random()*2000) + 'px';
+    f.style.height = (300 + Math.random()*1500) + 'px';
+    f.style.transform = `rotate(${Math.random()*20 - 10}deg)`;
+  });
+}, 100);
+
+// Scroll hijacking
+window.addEventListener('wheel', e => {
+  window.scrollTo({
+    top: Math.random() * 5000,
+    behavior: "instant"
+  });
+});
+
+// Constant reflow trigger
+setInterval(() => {
+  document.body.offsetHeight;
+}, 50);
+</script>
+
+<iframe id="doom"
+  srcdoc='
+    <html>
+      <body style="margin:0;background:#ff00ff;color:#00ff00;font-family:Comic Sans MS;">
+
+        <marquee scrollamount="100" style="font-size:50px;background:yellow;color:red;">
+          YOU SHOULD NOT HAVE OPENED THIS
+        </marquee>
+
+        <!-- Recursive iframe loader -->
+        <iframe src="" id="recursive" width="800" height="400"
+          style="border:10px solid cyan;"></iframe>
+
+        <script>
+          // Self-referencing iframe recursion
+          document.getElementById("recursive").src = window.location.href;
+        </script>
+
+        <!-- Horrible table -->
+        <table border="20" style="background:lime;color:blue;font-size:30px;width:200%;">
+          <tr><td>BAD</td><td>WORSE</td><td>WHY</td></tr>
+          <tr>
+            <td colspan="3">
+              <marquee direction="up" height="100">VERTICAL CHAOS</marquee>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Scroll box that fights back -->
+        <div id="fightScroll"
+             style="height:150px;overflow:auto;background:black;color:white;">
+          <p>try scrolling :)</p>
+          <p>no really</p>
+          <p>this is a mistake</p>
+          <p>you can't win</p>
+          <p>it will resist</p>
+          <p>forever</p>
+        </div>
+
+        <script>
+          const el = document.getElementById("fightScroll");
+          el.addEventListener("scroll", () => {
+            el.scrollTop = Math.random() * 1000;
+          });
+        </script>
+
+      </body>
+    </html>
+  '
+  style="position:absolute;top:0;left:0;width:100vw;height:100vh;border:none;">
+</iframe>
+
+<script>
+// Constant iframe reload (network + CPU abuse)
+setInterval(() => {
+  const f = document.getElementById("doom");
+  f.srcdoc = f.srcdoc; // forces reload
+}, 500);
+
+// Random popup spam
+setInterval(() => {
+  alert("bad decision detected");
+}, 5000);
+
+// Cursor chaos
+setInterval(() => {
+  document.body.style.cursor =
+    ["wait","crosshair","not-allowed","grab","zoom-in"][Math.floor(Math.random()*5)];
+}, 300);
+</script>
+
+</body>
+</html>
